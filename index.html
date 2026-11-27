@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Who doesn't follow you back</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1c1b22;--mute:#6b6a75;--line:#e4e2dc;--acc:#5b3df5;--acc-ink:#fff;--warn:#c2410c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15141a;--card:#1f1e26;--ink:#efeef4;--mute:#9b9aa8;--line:#332f3d;--acc:#8b76ff;--acc-ink:#15141a;--warn:#fb923c}}
+:root[data-theme="dark"]{--bg:#15141a;--card:#1f1e26;--ink:#efeef4;--mute:#9b9aa8;--line:#332f3d;--acc:#8b76ff;--acc-ink:#15141a;--warn:#fb923c}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:32px 20px 56px}
+h1{font-size:clamp(1.9rem,6vw,2.6rem);line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}
+.lead{color:var(--mute);margin:0 0 28px;max-width:52ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+h2{font-size:1.05rem;margin:0 0 12px}
+ol{margin:0 0 4px;padding-left:1.2em;color:var(--mute)}
+ol li{margin-bottom:4px}
+.drop{display:block;border:1.5px dashed var(--line);border-radius:10px;padding:14px 16px;margin-top:12px;cursor:pointer}
+.drop:focus-within,.drop:hover{border-color:var(--acc)}
+.drop b{display:block;font-weight:500}
+.drop span{color:var(--mute);font-size:.9rem}
+.drop input{display:block;margin-top:8px;max-width:100%;font:inherit;font-size:.9rem}
+.drop.ok{border-style:solid;border-color:var(--acc)}
+button{font:inherit;cursor:pointer}
+.go{width:100%;margin-top:16px;padding:13px;border:0;border-radius:10px;background:var(--acc);color:var(--acc-ink);font-weight:700}
+.go:disabled{opacity:.4;cursor:not-allowed}
+.err{color:var(--warn);margin:12px 0 0;min-height:1.2em}
+#out{display:none}
+.stats{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.stat{flex:1 1 90px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:1.6rem;line-height:1.1}
+.stat span{color:var(--mute);font-size:.85rem}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tab{flex:1 1 45%;padding:10px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{display:flex;gap:8px;margin-bottom:10px}
+.bar input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+.bar button{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+ul.list{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.list li{border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.list a{display:block;padding:12px 16px;color:var(--ink);text-decoration:none}
+.list a:hover{background:var(--bg);color:var(--acc)}
+.list .c{padding:12px 16px}.list .c small{display:block;color:var(--mute)}
+.empty{padding:20px 16px;color:var(--mute)}
+.note{color:var(--mute);font-size:.85rem;margin-top:20px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Who doesn't follow you back</h1>
+  <p class="lead">Compare your followers and following, and browse synced contacts and removed suggestions, all from Instagram's own data export. No login needed, and your files never leave this page.</p>
+
+  <section class="card" id="setup">
+    <h2>1. Get your data from Instagram</h2>
+    <ol>
+      <li>In the Instagram app: Settings → Accounts Center → Your information and permissions → Export your information.</li>
+      <li>Create an export for your profile, choose "Followers and following", set the format to <b>JSON</b> and the range to All time.</li>
+      <li>Download and unzip it. The files are in <i>connections → followers_and_following</i>.</li>
+    </ol>
+    <h2 style="margin-top:20px">2. Add the files</h2>
+    <label class="drop" id="d1"><b>followers_1.json</b><span>Select every followers file (followers_1, followers_2, ...)</span>
+      <input type="file" id="f1" accept=".json,application/json" multiple></label>
+    <label class="drop" id="d2"><b>following.json</b><span>Select the following file</span>
+      <input type="file" id="f2" accept=".json,application/json"></label>
+    <h2 style="margin-top:20px">3. Optional extras</h2>
+    <label class="drop" id="d3"><b>synced_contacts.json</b><span>Contacts Instagram synced from your phone. Usually in a contacts folder, and only present if you synced contacts.</span>
+      <input type="file" id="f3" accept=".json,application/json"></label>
+    <label class="drop" id="d4"><b>removed_suggestions.json</b><span>Suggested accounts you dismissed</span>
+      <input type="file" id="f4" accept=".json,application/json"></label>
+    <button class="go" id="go" disabled>Show results</button>
+    <p class="err" id="err" role="alert"></p>
+  </section>
+
+  <section id="out">
+    <div class="stats">
+      <div class="stat"><b id="nF">0</b><span>followers</span></div>
+      <div class="stat"><b id="nG">0</b><span>following</span></div>
+      <div class="stat"><b id="nN">0</b><span>don't follow back</span></div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="t1" aria-selected="true">Don't follow you back</button>
+      <button class="tab" role="tab" id="t2" aria-selected="false">You don't follow back</button>
+      <button class="tab" role="tab" id="t3" aria-selected="false" hidden>Synced contacts</button>
+      <button class="tab" role="tab" id="t4" aria-selected="false" hidden>Removed suggestions</button>
+    </div>
+    <div class="bar">
+      <input type="search" id="q" placeholder="Search usernames" aria-label="Search usernames">
+      <button id="copy">Copy list</button>
+    </div>
+    <ul class="list" id="list"></ul>
+    <p class="note">Tap a name to open the profile. Unfollowing lots of accounts quickly can trigger Instagram's limits, so go slowly.</p>
+  </section>
+</main>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var followers=[],following=[],view="a",res={a:[],b:[]};
+
+  function readFile(f){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=no;r.readAsText(f)})}
+  function names(text){
+    var data=JSON.parse(text),items=data;
+    if(!Array.isArray(data)){
+      var k=Object.keys(data).filter(function(x){return Array.isArray(data[x])})[0];
+      items=k?data[k]:[];
+    }
+    return items.map(function(it){
+      var s=it.string_list_data&&it.string_list_data[0];
+      return ((s&&s.value)||it.title||"").trim();
+    }).filter(Boolean);
+  }
+  function check(){
+    var ff=$("f1").files.length&&$("f2").files.length;
+    $("go").disabled=!(ff||$("f3").files.length||$("f4").files.length);
+    ["1","2","3","4"].forEach(function(n){$("d"+n).classList.toggle("ok",$("f"+n).files.length>0)});
+  }
+  ["f1","f2","f3","f4"].forEach(function(id){$(id).onchange=check});
+
+  function contacts(text){
+    var data=JSON.parse(text),items=data;
+    if(!Array.isArray(data)){var k=Object.keys(data).filter(function(x){return Array.isArray(data[x])})[0];items=k?data[k]:[]}
+    return items.map(function(it){
+      var m=it.string_map_data||{},g=function(k){return m[k]&&m[k].value?m[k].value:""};
+      var name=(g("First Name")+" "+g("Last Name")).trim(),info=g("Contact Information");
+      if(!name&&!info){info=Object.keys(m).map(function(k){return m[k].value}).filter(Boolean).join(", ")}
+      return {name:name||info,info:name?info:""};
+    }).filter(function(x){return x.name}).sort(function(a,b){return a.name.localeCompare(b.name)});
+  }
+  var keys=["a","b","c","d"],lc=function(n){return n.toLowerCase()};
+  var uniq=function(a){return Array.from(new Set(a.map(lc)))};
+
+  $("go").onclick=async function(){
+    $("err").textContent="";
+    try{
+      var f1=$("f1").files,f2=$("f2").files,hasFF=f1.length&&f2.length;
+      res={a:[],b:[],c:[],d:[]};
+      if(hasFF){
+        followers=[];
+        for(var i=0;i<f1.length;i++) followers=followers.concat(names(await readFile(f1[i])));
+        following=names(await readFile(f2[0]));
+        if(!followers.length||!following.length) throw new Error("empty");
+        var fset=new Set(followers.map(lc)),gset=new Set(following.map(lc));
+        res.a=uniq(following).filter(function(n){return !fset.has(n)}).sort();
+        res.b=uniq(followers).filter(function(n){return !gset.has(n)}).sort();
+        $("nF").textContent=fset.size;$("nG").textContent=gset.size;$("nN").textContent=res.a.length;
+      }
+      if($("f3").files.length) res.c=contacts(await readFile($("f3").files[0]));
+      if($("f4").files.length) res.d=uniq(names(await readFile($("f4").files[0]))).sort();
+      var has={a:!!hasFF,b:!!hasFF,c:$("f3").files.length>0,d:$("f4").files.length>0};
+      keys.forEach(function(k,n){$("t"+(n+1)).hidden=!has[k]});
+      document.querySelector(".stats").style.display=hasFF?"flex":"none";
+      $("out").style.display="block";
+      show(keys.filter(function(k){return has[k]})[0]);
+      $("out").scrollIntoView({behavior:"smooth"});
+    }catch(e){
+      $("err").textContent="Couldn't read those files. Check that you exported as JSON and picked the right files.";
+    }
+  };
+
+  function show(v){
+    view=v;
+    keys.forEach(function(k,n){$("t"+(n+1)).setAttribute("aria-selected",k===v)});
+    render();
+  }
+  var empties={a:"Everyone you follow follows you back.",b:"You follow back everyone who follows you.",c:"No synced contacts found in that file.",d:"No removed suggestions found in that file."};
+  function render(){
+    var q=$("q").value.trim().toLowerCase(),L=$("list");
+    var rows=res[view].filter(function(r){return (view==="c"?r.name+" "+r.info:r).toLowerCase().indexOf(q)>-1});
+    L.innerHTML="";
+    if(!rows.length){var e=document.createElement("li");e.className="empty";
+      e.textContent=q?"Nothing matches your search.":empties[view];L.appendChild(e);return}
+    rows.forEach(function(r){
+      var li=document.createElement("li");
+      if(view==="c"){
+        li.className="c";var s=document.createElement("span");s.textContent=r.name;li.appendChild(s);
+        if(r.info){var m=document.createElement("small");m.textContent=r.info;li.appendChild(m)}
+      }else{
+        var a=document.createElement("a");
+        a.href="https://www.instagram.com/"+encodeURIComponent(r)+"/";a.target="_blank";a.rel="noopener noreferrer";a.textContent="@"+r;
+        li.appendChild(a);
+      }
+      L.appendChild(li);
+    });
+  }
+  keys.forEach(function(k,n){$("t"+(n+1)).onclick=function(){show(k)}});
+  $("q").oninput=render;
+  $("copy").onclick=function(){
+    var txt=res[view].map(function(r){return view==="c"?(r.info?r.name+" - "+r.info:r.name):"@"+r}).join("\n"),b=$("copy");
+    function done(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy list"},1500)}
+    if(navigator.clipboard){navigator.clipboard.writeText(txt).then(done,function(){})}
+  };
+})();
+</script>
+</body>
+</html>
