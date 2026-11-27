@@ -1,0 +1,9 @@
+{
+  "name": "instagram-follow-checker",
+  "version": "1.0.0",
+  "description": "See who doesn't follow you back on Instagram, using your own data export. Runs fully in the browser.",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}
